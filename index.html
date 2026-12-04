@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101512">
+  <title>Obelisk Quadrupole Puzzle</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="game.js" defer></script>
+</head>
+<body>
+  <main class="app-shell">
+    <section class="screen menu-screen" id="menu-screen" aria-labelledby="game-title">
+      <div class="menu-copy">
+        <p class="eyebrow">A strategy puzzle</p>
+        <h1 id="game-title">Obelisk <span>Quadrupole</span> Puzzle</h1>
+        <p class="intro">Restore balance to the ancient obelisk. Choose a level to begin your expedition.</p>
+      </div>
+
+      <div class="level-heading">
+        <h2>Choose your level</h2>
+        <p>Pick a route, then start the game.</p>
+      </div>
+      <div class="level-list" role="group" aria-label="Level selection">
+        <button class="level-card is-selected" type="button" data-level="1" aria-pressed="true">
+          <span class="level-number">LEVEL 01</span>
+          <span class="level-name">The First Resonance</span>
+          <span class="level-description">A quiet introduction to the four forces surrounding the obelisk.</span>
+          <span class="level-state" aria-hidden="true">Selected</span>
+        </button>
+        <button class="level-card" type="button" data-level="2" aria-pressed="false">
+          <span class="level-number">LEVEL 02</span>
+          <span class="level-name">The Sunken Spire</span>
+          <span class="level-description">A deeper chamber where shifting patterns challenge your balance.</span>
+          <span class="level-state" aria-hidden="true">Select level</span>
+        </button>
+      </div>
+      <button class="primary-button" id="start-button" type="button">
+        <span>Start Game</span><span class="button-arrow" aria-hidden="true">&rarr;</span>
+      </button>
+      <p class="menu-footnote">Select a level above to set your starting expedition.</p>
+    </section>
+
+    <section class="screen game-screen" id="game-screen" aria-labelledby="game-heading" hidden>
+      <header class="game-header">
+        <div>
+          <p class="eyebrow">Current expedition</p>
+          <h2 id="game-heading" tabindex="-1">The First Resonance</h2>
+        </div>
+        <div class="game-header-actions">
+          <button class="secondary-button restart-button" id="restart-level-button" type="button">Restart Level</button>
+          <button class="secondary-button" id="menu-button" type="button">&larr; <span>Back to levels</span></button>
+        </div>
+      </header>
+      <section class="objective-panel" aria-labelledby="objective-title">
+        <h3 id="objective-title">Level objective</h3>
+        <p id="level-objective">Complete the field sequence, then focus the ion into the target.</p>
+        <p id="level-instructions">Use the pole switches or click an obelisk to change its state. Match the field patterns in order.</p>
+      </section>
+      <section class="game-hud" id="game-hud" aria-label="Gameplay status">
+        <div class="hud-grid">
+          <div class="hud-stat">
+            <span>Current level</span>
+            <strong id="hud-current-level">Level 1</strong>
+          </div>
+          <div class="hud-stat">
+            <span>Ion status</span>
+            <strong id="hud-ion-status">Dormant</strong>
+            <small id="hud-ion-progress">Tube progress: 0%</small>
+          </div>
+          <div class="hud-stat">
+            <span>Puzzle progress</span>
+            <strong id="hud-puzzle-progress">0 / 4 patterns</strong>
+          </div>
+          <div class="hud-stat">
+            <span>Current field</span>
+            <strong id="hud-field-config">Unbalanced</strong>
+          </div>
+          <div class="hud-stat">
+            <span>Two-node network</span>
+            <strong id="hud-node-status">2 / 2 · Standby</strong>
+          </div>
+          <div class="hud-stat hud-score">
+            <span>Score</span>
+            <strong id="hud-score">0</strong>
+            <small>+100 per correct field · +500 on focus</small>
+          </div>
+        </div>
+        <p class="hud-feedback" id="hud-puzzle-feedback">Match the field sequence to awaken the ion.</p>
+        <div class="hud-pole-row" aria-label="Current pole states">
+          <span class="hud-pole-heading">Pole states</span>
+          <div class="hud-pole-states">
+            <span class="hud-pole-state" id="hud-pole-ember"><span>Ember / West</span><strong>OFF</strong></span>
+            <span class="hud-pole-state" id="hud-pole-gold"><span>Gold / East</span><strong>OFF</strong></span>
+            <span class="hud-pole-state" id="hud-pole-jade"><span>Jade / West</span><strong>OFF</strong></span>
+            <span class="hud-pole-state" id="hud-pole-violet"><span>Violet / East</span><strong>OFF</strong></span>
+          </div>
+        </div>
+      </section>
+      <section class="wind-panel" id="wind-panel" aria-labelledby="wind-heading" hidden>
+        <div>
+          <p class="eyebrow">Level 2 weather</p>
+          <h3 id="wind-heading">Current wind</h3>
+          <p id="wind-direction">CALM</p>
+        </div>
+        <p id="wind-feedback" aria-live="polite">Wind influence is inactive.</p>
+        <div class="hud-floor-status">
+          <span>Unstable floor</span>
+          <strong id="hud-floor-status">4 tiles stable</strong>
+        </div>
+      </section>
+      <div class="canvas-frame">
+        <canvas id="game-canvas" aria-label="Top-down sandstone court with four obelisk controls, two quadrupole nodes, a winding tube, a drifting ion, and a target">
+          Your browser does not support HTML canvas.
+        </canvas>
+      </div>
+      <p class="game-caption" id="game-caption">Level 1 &middot; The First Resonance</p>
+      <section class="field-panel" aria-labelledby="field-controls-title">
+        <div class="field-panel-heading">
+          <h3 id="field-controls-title">Four-pole controls</h3>
+          <p>SOLAR drives forward; LUNAR reverses. Match: SOLAR &rarr; LUNAR &rarr; SOLAR &rarr; LUNAR.</p>
+        </div>
+        <div class="pole-controls" role="group" aria-label="Obelisk pole switches">
+          <button class="pole-toggle is-selected" type="button" data-pole-id="ember-west" aria-pressed="false"></button>
+          <button class="pole-toggle" type="button" data-pole-id="gold-east" aria-pressed="false"></button>
+          <button class="pole-toggle" type="button" data-pole-id="jade-west" aria-pressed="false"></button>
+          <button class="pole-toggle" type="button" data-pole-id="violet-east" aria-pressed="false"></button>
+        </div>
+        <p class="field-progress" id="field-progress" aria-live="polite"></p>
+      </section>
+      <div class="game-notes">
+        <p>Move with <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or arrows. Click a pole, or press <kbd>1</kbd>–<kbd>4</kbd> then <kbd>Space</kbd>. Press <kbd>E</kbd> near a pole.</p>
+        <p id="game-status" aria-live="polite">The court is quiet. Explore the sandstone paths.</p>
+      </div>
+    </section>
+    <section class="screen outcome-screen" id="victory-screen" aria-labelledby="victory-title" aria-live="polite" hidden>
+      <div class="outcome-card victory-card">
+        <p class="eyebrow">Puzzle complete</p>
+        <h2 id="victory-title">Level complete!</h2>
+        <p class="outcome-message" id="victory-message">The ion has reached the target.</p>
+        <div class="outcome-summary">
+          <div><span>Final score</span><strong id="victory-score">0</strong></div>
+          <div><span>Puzzle status</span><strong id="victory-puzzle-status">4 / 4 · Ion focused</strong></div>
+        </div>
+        <div class="outcome-actions">
+          <button class="primary-button" id="victory-restart-button" type="button">Restart Level</button>
+          <button class="primary-button next-level-button" id="next-level-button" type="button" hidden>Next Level</button>
+          <button class="secondary-button" id="victory-menu-button" type="button">Return to Menu</button>
+        </div>
+      </div>
+    </section>
+    <section class="screen outcome-screen" id="failure-screen" aria-labelledby="failure-title" aria-live="assertive" hidden>
+      <div class="outcome-card failure-card">
+        <p class="eyebrow">Expedition failed</p>
+        <h2 id="failure-title">The floor gave way</h2>
+        <p class="outcome-message" id="failure-message">You fell into a collapsed floor tile.</p>
+        <div class="outcome-summary">
+          <div><span>Final score</span><strong id="failure-score">0</strong></div>
+          <div><span>Puzzle status</span><strong id="failure-puzzle-status">Field sequence incomplete</strong></div>
+        </div>
+        <div class="outcome-actions">
+          <button class="primary-button" id="retry-level-button" type="button">Restart Level</button>
+          <button class="secondary-button" id="failure-menu-button" type="button">Return to Menu</button>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
